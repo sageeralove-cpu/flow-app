@@ -1,1 +1,286 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLOW — Brain Dump & Focus</title>
+<style>
+:root {
+  --bg: #F7F4F0; --surface: #FFFFFF; --surface2: #F0ECE7;
+  --text: #2A2624; --muted: #8A827C; --border: rgba(42,38,36,0.09);
+  --rose: #C9A99A; --rose-l: #EDE0DB; --rose-d: #9A6050;
+  --sage: #8FA48F; --sage-l: #D8E3D8; --sage-d: #4A6A4A;
+  --mauve: #9B8FA4; --mauve-l: #E4DFEA; --mauve-d: #5A4A6A;
+  --gold: #B8965A; --gold-l: #EEE8D8;
+  --r: 16px; --rsm: 8px; --pill: 999px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system,'Helvetica Neue',sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* HEADER */
+.header { position: relative; overflow: hidden; background: var(--surface); border-bottom: 0.5px solid var(--border); padding: 32px 40px 26px; }
+.blob { position: absolute; border-radius: 50%; animation: morph 9s ease-in-out infinite; pointer-events: none; }
+.b1 { width: 300px; height: 300px; background: var(--rose); opacity: 0.13; top: -120px; right: -40px; }
+.b2 { width: 200px; height: 200px; background: var(--sage); opacity: 0.10; top: -70px; right: 190px; animation-delay: -3s; }
+.b3 { width: 150px; height: 150px; background: var(--mauve); opacity: 0.09; top: 10px; right: 95px; animation-delay: -6s; }
+@keyframes morph {
+  0%,100% { border-radius: 60% 40% 30% 70%/60% 30% 70% 40%; transform: translate(0,0) scale(1); }
+  33% { border-radius: 30% 60% 70% 40%/50% 60% 30% 60%; transform: translate(8px,-8px) scale(1.04); }
+  66% { border-radius: 50% 60% 30% 60%/30% 40% 70% 50%; transform: translate(-4px,4px) scale(0.97); }
+}
+.header-inner { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; }
+.brand .logo { font-size: 32px; font-weight: 200; letter-spacing: 9px; color: var(--text); }
+.brand .tagline { font-size: 11px; color: var(--muted); letter-spacing: 2.5px; margin-top: 4px; }
+.made-by { font-size: 11px; color: var(--muted); letter-spacing: 1px; margin-top: 4px; }
+.made-by a { color: var(--rose-d); text-decoration: none; }
+.made-by a:hover { text-decoration: underline; }
+.stats-row { display: flex; gap: 28px; margin-top: 20px; position: relative; z-index: 1; }
+.stat .stat-n { font-size: 24px; font-weight: 300; }
+.stat .stat-l { font-size: 10px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1px; }
+
+/* FOCUS BAR */
+.focus-bar { background: var(--text); padding: 15px 40px; display: flex; align-items: center; gap: 16px; min-height: 52px; }
+.focus-lbl { font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase; color: rgba(247,244,240,0.35); white-space: nowrap; }
+.focus-content { flex: 1; font-size: 15px; font-weight: 300; color: #F7F4F0; letter-spacing: 0.3px; }
+.focus-ph { color: rgba(247,244,240,0.3); font-style: italic; font-size: 13px; }
+.focus-clear { padding: 5px 14px; border-radius: var(--pill); border: 0.5px solid rgba(247,244,240,0.2); background: transparent; color: rgba(247,244,240,0.55); font-size: 10px; cursor: pointer; font-family: inherit; letter-spacing: 1px; text-transform: uppercase; display: none; transition: background .18s; }
+.focus-clear:hover { background: rgba(247,244,240,0.08); }
+
+/* LAYOUT */
+.layout { display: flex; min-height: calc(100vh - 200px); }
+
+/* DUMP PANEL */
+.dump-panel { width: 340px; flex-shrink: 0; background: var(--surface); border-right: 0.5px solid var(--border); padding: 28px; display: flex; flex-direction: column; gap: 20px; }
+.lbl { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+
+.dump-ta { width: 100%; height: 110px; padding: 14px 16px; border: 0.5px solid var(--border); border-radius: var(--r); background: var(--surface2); color: var(--text); font-size: 14px; font-family: inherit; resize: none; outline: none; transition: border-color .2s; line-height: 1.65; }
+.dump-ta::placeholder { color: var(--muted); }
+.dump-ta:focus { border-color: var(--rose); background: var(--surface); }
+
+.tag-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.cat-btn { padding: 6px 14px; border-radius: var(--pill); font-size: 11px; border: 0.5px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all .18s; font-family: inherit; }
+.cat-btn.sel-idea { background: var(--rose-l); color: var(--rose-d); border-color: var(--rose); }
+.cat-btn.sel-task { background: var(--sage-l); color: var(--sage-d); border-color: var(--sage); }
+.cat-btn.sel-creative { background: var(--mauve-l); color: var(--mauve-d); border-color: var(--mauve); }
+.cat-btn.sel-personal { background: var(--gold-l); color: var(--gold); border-color: var(--gold); }
+
+.prio-row { display: flex; gap: 7px; }
+.prio-btn { flex: 1; padding: 8px; border-radius: var(--rsm); font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; border: 0.5px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all .18s; font-family: inherit; }
+.prio-btn.sel-now { background: #FCE8E8; border-color: #E8A0A0; color: #C05050; }
+.prio-btn.sel-next { background: var(--rose-l); border-color: var(--rose); color: var(--rose-d); }
+.prio-btn.sel-later { background: var(--sage-l); border-color: var(--sage); color: var(--sage-d); }
+
+.add-btn { width: 100%; padding: 14px; border-radius: var(--r); background: var(--text); color: var(--bg); font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; border: none; cursor: pointer; transition: all .18s; font-family: inherit; }
+.add-btn:hover { opacity: 0.82; transform: translateY(-1px); }
+.add-btn:active { transform: translateY(0); }
+
+.timeline-box { border-top: 0.5px solid var(--border); padding-top: 20px; margin-top: auto; }
+.timeline-box .lbl { margin-bottom: 10px; }
+#timeline { font-size: 12px; color: var(--muted); line-height: 1.8; }
+
+/* SORT BAR */
+.sort-bar { display: flex; align-items: center; gap: 8px; padding: 0 28px; margin-top: 20px; flex-wrap: wrap; }
+.sort-lbl { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+.f-btn { padding: 5px 14px; border-radius: var(--pill); font-size: 11px; border: 0.5px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all .18s; font-family: inherit; }
+.f-btn.active, .f-btn:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+.sep { width: 1px; height: 16px; background: var(--border); margin: 0 4px; }
+
+/* IDEAS PANEL */
+.ideas-panel { flex: 1; padding: 20px 28px 28px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+
+.card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--r); padding: 18px; cursor: pointer; transition: all .22s; animation: slideIn .3s ease-out; }
+@keyframes slideIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+.card:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(42,38,36,0.07); }
+.card.is-focused { border-width: 1.5px; border-color: var(--rose); }
+
+.cat-badge { display: inline-block; padding: 3px 10px; border-radius: var(--pill); font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; }
+.bg-idea { background: var(--rose-l); color: var(--rose-d); }
+.bg-task { background: var(--sage-l); color: var(--sage-d); }
+.bg-creative { background: var(--mauve-l); color: var(--mauve-d); }
+.bg-personal { background: var(--gold-l); color: var(--gold); }
+
+.card-text { font-size: 13px; line-height: 1.65; color: var(--text); margin-bottom: 14px; }
+.card-foot { display: flex; justify-content: space-between; align-items: center; }
+.p-dot { width: 5px; height: 5px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+.d-now { background: #E08080; } .d-next { background: var(--rose); } .d-later { background: var(--sage); }
+.p-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.card-acts { display: flex; gap: 6px; }
+.c-btn { padding: 3px 9px; border-radius: 5px; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; border: 0.5px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; font-family: inherit; transition: all .15s; }
+.c-btn:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+.c-btn.focus-act:hover { background: var(--rose); border-color: var(--rose); color: white; }
+
+.empty { grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--muted); }
+.empty-icon { font-size: 28px; opacity: 0.3; margin-bottom: 10px; }
+.empty p { font-size: 13px; letter-spacing: 1px; }
+
+/* FOOTER */
+.footer { text-align: center; padding: 24px; font-size: 11px; color: var(--muted); letter-spacing: 1px; border-top: 0.5px solid var(--border); background: var(--surface); }
+.footer a { color: var(--rose-d); text-decoration: none; }
+.footer a:hover { text-decoration: underline; }
+
+@media (max-width: 700px) {
+  .layout { flex-direction: column; }
+  .dump-panel { width: 100%; border-right: none; border-bottom: 0.5px solid var(--border); }
+  .header { padding: 24px 20px 18px; }
+  .focus-bar { padding: 14px 20px; }
+  .sort-bar { padding: 0 16px; }
+  .ideas-panel { padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="logo">flow</div>
+      <div class="tagline">capture everything · focus on one thing</div>
+      <div class="made-by">a free tool by <a href="https://github.com/sageera" target="_blank">@sageera</a></div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-n" id="s-total">0</div><div class="stat-l">captured</div></div>
+    <div class="stat"><div class="stat-n" id="s-now">0</div><div class="stat-l">now</div></div>
+    <div class="stat"><div class="stat-n" id="s-next">0</div><div class="stat-l">next</div></div>
+    <div class="stat"><div class="stat-n" id="s-later">0</div><div class="stat-l">later</div></div>
+  </div>
+</div>
+
+<div class="focus-bar">
+  <span class="focus-lbl">focus →</span>
+  <div class="focus-content">
+    <span id="focus-ph" class="focus-ph">nothing in focus yet — tap "focus" on any card</span>
+    <span id="focus-text" style="display:none"></span>
+  </div>
+  <button class="focus-clear" id="focus-clear" onclick="clearFocus()">clear</button>
+</div>
+
+<div class="layout">
+  <div class="dump-panel">
+    <div><div class="lbl" style="margin-bottom:8px">brain dump</div>
+    <textarea class="dump-ta" id="input" placeholder="what's on your mind right now...&#10;(⌘ + enter to add)"></textarea></div>
+
+    <div><div class="lbl" style="margin-bottom:8px">category</div>
+    <div class="tag-row" id="cat-row">
+      <button class="cat-btn sel-idea" data-c="idea" onclick="pickCat(this)">✦ idea</button>
+      <button class="cat-btn" data-c="task" onclick="pickCat(this)">◎ task</button>
+      <button class="cat-btn" data-c="creative" onclick="pickCat(this)">◈ creative</button>
+      <button class="cat-btn" data-c="personal" onclick="pickCat(this)">◇ personal</button>
+    </div></div>
+
+    <div><div class="lbl" style="margin-bottom:8px">when</div>
+    <div class="prio-row">
+      <button class="prio-btn sel-now" data-p="now" onclick="pickPrio(this)">now</button>
+      <button class="prio-btn" data-p="next" onclick="pickPrio(this)">next</button>
+      <button class="prio-btn" data-p="later" onclick="pickPrio(this)">later</button>
+    </div></div>
+
+    <button class="add-btn" onclick="addItem()">+ add to flow</button>
+
+    <div class="timeline-box">
+      <div class="lbl">suggested timeline</div>
+      <div id="timeline">add items to see your focus plan</div>
+    </div>
+  </div>
+
+  <div style="flex:1;display:flex;flex-direction:column;">
+    <div class="sort-bar">
+      <span class="sort-lbl">show</span>
+      <button class="f-btn active" data-f="all" onclick="setFilter(this)">all</button>
+      <button class="f-btn" data-f="idea" onclick="setFilter(this)">ideas</button>
+      <button class="f-btn" data-f="task" onclick="setFilter(this)">tasks</button>
+      <button class="f-btn" data-f="creative" onclick="setFilter(this)">creative</button>
+      <button class="f-btn" data-f="personal" onclick="setFilter(this)">personal</button>
+      <div class="sep"></div>
+      <button class="f-btn" data-f="now" onclick="setFilter(this)">now</button>
+      <button class="f-btn" data-f="next" onclick="setFilter(this)">next</button>
+      <button class="f-btn" data-f="later" onclick="setFilter(this)">later</button>
+    </div>
+    <div class="ideas-panel">
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  flow is free, forever · made with love by <a href="https://github.com/sageera" target="_blank">@sageera</a>
+</div>
+
+<script>
+let items = [], selCat = 'idea', selPrio = 'now', curFilter = 'all', focusId = null, nid = 1;
+
+function render() {
+  const filtered = items.filter(i => curFilter === 'all' || i.cat === curFilter || i.prio === curFilter);
+  const grid = document.getElementById('grid');
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty"><div class="empty-icon">○</div><p>your mind is clear — start capturing</p></div>';
+  } else {
+    grid.innerHTML = filtered.map(i => `
+      <div class="card${i.id===focusId?' is-focused':''}">
+        <span class="cat-badge bg-${i.cat}">${i.cat}</span>
+        <div class="card-text">${escHtml(i.text)}</div>
+        <div class="card-foot">
+          <span class="p-lbl"><span class="p-dot d-${i.prio}"></span>${i.prio}</span>
+          <div class="card-acts">
+            <button class="c-btn" onclick="del(${i.id})">remove</button>
+            <button class="c-btn focus-act" onclick="doFocus(${i.id})">${i.id===focusId?'★ focused':'focus'}</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+  const nw=items.filter(x=>x.prio==='now').length, nx=items.filter(x=>x.prio==='next').length, lt=items.filter(x=>x.prio==='later').length;
+  document.getElementById('s-total').textContent = items.length;
+  document.getElementById('s-now').textContent = nw;
+  document.getElementById('s-next').textContent = nx;
+  document.getElementById('s-later').textContent = lt;
+  let tl = '';
+  if (nw) tl += `<span style="color:#C05050;font-weight:500">Now</span> — ${nw} item${nw>1?'s':''} today<br>`;
+  if (nx) tl += `<span style="color:var(--rose-d);font-weight:500">Next</span> — ${nx} item${nx>1?'s':''} this week<br>`;
+  if (lt) tl += `<span style="color:var(--sage-d);font-weight:500">Later</span> — ${lt} in backlog`;
+  document.getElementById('timeline').innerHTML = tl || 'add items to see your focus plan';
+}
+
+function escHtml(s) { const d=document.createElement('div');d.textContent=s;return d.innerHTML; }
+
+function addItem() {
+  const ta = document.getElementById('input');
+  const txt = ta.value.trim();
+  if (!txt) { ta.focus(); return; }
+  items.unshift({ id: nid++, text: txt, cat: selCat, prio: selPrio });
+  ta.value = ''; ta.focus();
+  render();
+}
+
+function del(id) { items = items.filter(i=>i.id!==id); if(focusId===id) clearFocus(true); render(); }
+
+function doFocus(id) {
+  if (focusId === id) { clearFocus(true); render(); return; }
+  focusId = id;
+  const it = items.find(i=>i.id===id);
+  document.getElementById('focus-text').textContent = it.text;
+  document.getElementById('focus-text').style.display = '';
+  document.getElementById('focus-ph').style.display = 'none';
+  document.getElementById('focus-clear').style.display = 'block';
+  render();
+}
+
+function clearFocus(silent) {
+  focusId = null;
+  document.getElementById('focus-text').style.display = 'none';
+  document.getElementById('focus-ph').style.display = '';
+  document.getElementById('focus-clear').style.display = 'none';
+  if (!silent) render();
+}
+
+function pickCat(btn) { document.querySelectorAll('.cat-btn').forEach(b=>b.className='cat-btn'); btn.className='cat-btn sel-'+btn.dataset.c; selCat=btn.dataset.c; }
+function pickPrio(btn) { document.querySelectorAll('.prio-btn').forEach(b=>b.className='prio-btn'); btn.className='prio-btn sel-'+btn.dataset.p; selPrio=btn.dataset.p; }
+function setFilter(btn) { document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); curFilter=btn.dataset.f; render(); }
+
+document.getElementById('input').addEventListener('keydown', e => { if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)) addItem(); });
+render();
+</script>
+</body>
+</html>
