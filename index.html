@@ -115,6 +115,9 @@ body { font-family: -apple-system,'Helvetica Neue',sans-serif; background: var(-
 .empty-icon { font-size: 28px; opacity: 0.3; margin-bottom: 10px; }
 .empty p { font-size: 13px; letter-spacing: 1px; }
 
+.hdr-btn { padding: 7px 15px; border-radius: 999px; border: 0.5px solid var(--border); background: transparent; color: var(--muted); font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; font-family: inherit; transition: all .18s; }
+.hdr-btn:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+
 /* FOOTER */
 .footer { text-align: center; padding: 24px; font-size: 11px; color: var(--muted); letter-spacing: 1px; border-top: 0.5px solid var(--border); background: var(--surface); }
 .footer a { color: var(--rose-d); text-decoration: none; }
@@ -140,6 +143,11 @@ body { font-family: -apple-system,'Helvetica Neue',sans-serif; background: var(-
       <div class="tagline">capture everything · focus on one thing</div>
       <div class="made-by">a free tool by <a href="https://github.com/sageera" target="_blank">@sageera</a></div>
     </div>
+  </div>
+  <div style="position:absolute;top:32px;right:40px;z-index:2;display:flex;align-items:center;gap:10px;">
+    <span id="save-dot" style="font-size:10px;letter-spacing:1.5px;color:#4A6A4A;opacity:0;transition:opacity .4s;">✓ saved</span>
+    <button onclick="exportItems()" class="hdr-btn">↓ export</button>
+    <button onclick="clearAll()" class="hdr-btn">clear all</button>
   </div>
   <div class="stats-row">
     <div class="stat"><div class="stat-n" id="s-total">0</div><div class="stat-l">captured</div></div>
@@ -212,6 +220,54 @@ body { font-family: -apple-system,'Helvetica Neue',sans-serif; background: var(-
 <script>
 let items = [], selCat = 'idea', selPrio = 'now', curFilter = 'all', focusId = null, nid = 1;
 
+// --- Persistence (saves to this device's browser) ---
+function save() {
+  try {
+    localStorage.setItem('flow_items', JSON.stringify(items));
+    localStorage.setItem('flow_nid', nid);
+    localStorage.setItem('flow_focusId', focusId == null ? '' : focusId);
+    flashSaved();
+  } catch(e) {}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem('flow_items');
+    if (raw) items = JSON.parse(raw) || [];
+    const n = localStorage.getItem('flow_nid');
+    if (n) nid = parseInt(n, 10) || 1;
+    const f = localStorage.getItem('flow_focusId');
+    if (f) focusId = parseInt(f, 10) || null;
+  } catch(e) {}
+}
+let _flashT;
+function flashSaved() {
+  const el = document.getElementById('save-dot');
+  if (!el) return;
+  el.style.opacity = '1';
+  clearTimeout(_flashT);
+  _flashT = setTimeout(function(){ el.style.opacity = '0'; }, 1300);
+}
+function exportItems() {
+  if (!items.length) { alert('nothing to export yet'); return; }
+  const lines = items.map(function(i){ return '[' + i.prio.toUpperCase() + '] [' + i.cat + '] ' + i.text; });
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'flow-' + new Date().toISOString().slice(0,10) + '.txt';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function clearAll() {
+  if (!items.length) return;
+  if (!confirm('Clear everything? This cannot be undone.')) return;
+  items = []; focusId = null;
+  document.getElementById('focus-text').style.display = 'none';
+  document.getElementById('focus-ph').style.display = '';
+  document.getElementById('focus-clear').style.display = 'none';
+  save(); render();
+}
+
+load();
+
 function render() {
   const filtered = items.filter(i => curFilter === 'all' || i.cat === curFilter || i.prio === curFilter);
   const grid = document.getElementById('grid');
@@ -230,6 +286,13 @@ function render() {
           </div>
         </div>
       </div>`).join('');
+  }
+  const _f = focusId ? items.find(function(i){return i.id===focusId;}) : null;
+  if (_f) {
+    document.getElementById('focus-text').textContent = _f.text;
+    document.getElementById('focus-text').style.display = '';
+    document.getElementById('focus-ph').style.display = 'none';
+    document.getElementById('focus-clear').style.display = 'block';
   }
   const nw=items.filter(x=>x.prio==='now').length, nx=items.filter(x=>x.prio==='next').length, lt=items.filter(x=>x.prio==='later').length;
   document.getElementById('s-total').textContent = items.length;
@@ -251,10 +314,10 @@ function addItem() {
   if (!txt) { ta.focus(); return; }
   items.unshift({ id: nid++, text: txt, cat: selCat, prio: selPrio });
   ta.value = ''; ta.focus();
-  render();
+  save(); render();
 }
 
-function del(id) { items = items.filter(i=>i.id!==id); if(focusId===id) clearFocus(true); render(); }
+function del(id) { items = items.filter(i=>i.id!==id); if(focusId===id) clearFocus(true); save(); render(); }
 
 function doFocus(id) {
   if (focusId === id) { clearFocus(true); render(); return; }
@@ -264,7 +327,7 @@ function doFocus(id) {
   document.getElementById('focus-text').style.display = '';
   document.getElementById('focus-ph').style.display = 'none';
   document.getElementById('focus-clear').style.display = 'block';
-  render();
+  save(); render();
 }
 
 function clearFocus(silent) {
@@ -272,6 +335,7 @@ function clearFocus(silent) {
   document.getElementById('focus-text').style.display = 'none';
   document.getElementById('focus-ph').style.display = '';
   document.getElementById('focus-clear').style.display = 'none';
+  save();
   if (!silent) render();
 }
 
